@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snake Game</title>
+<style>
+  body {
+    margin: 0;
+    background: #0f172a;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    margin: 16px;
+  }
+
+  canvas {
+    background: #020617;
+    border: 3px solid #22c55e;
+  }
+
+  .score {
+    margin: 10px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🐍 Snake</h1>
+<div class="score">Score: <span id="score">0</span></div>
+<canvas id="game" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
+
+const grid = 20;
+let snake = [{ x: 200, y: 200 }];
+let dx = grid;
+let dy = 0;
+let food = spawnFood();
+let score = 0;
+let gameRunning = true;
+
+function spawnFood() {
+  return {
+    x: Math.floor(Math.random() * 20) * grid,
+    y: Math.floor(Math.random() * 20) * grid
+  };
+}
+
+function drawRect(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, grid, grid);
+}
+
+function gameLoop() {
+  if (!gameRunning) return;
+
+  const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+  // Wall collision
+  if (
+    head.x < 0 || head.y < 0 ||
+    head.x >= canvas.width || head.y >= canvas.height
+  ) return endGame();
+
+  // Self collision
+  for (let part of snake) {
+    if (head.x === part.x && head.y === part.y) {
+      return endGame();
+    }
+  }
+
+  snake.unshift(head);
+
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    scoreEl.textContent = score;
+    food = spawnFood();
+  } else {
+    snake.pop();
